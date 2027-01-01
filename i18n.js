@@ -140,6 +140,9 @@ class Translator {
 
     // Update active state on switcher buttons
     this.updateSwitcherState();
+
+    // Footer translations can replace the copyright markup; keep the year current.
+    setFooterYear();
   }
 
   async setLanguage(culture) {
@@ -183,6 +186,30 @@ class Translator {
   }
 }
 
+function setFooterYear() {
+  const year = String(new Date().getFullYear());
+  let el = document.getElementById('footer-year');
+
+  if (!el) {
+    const copyright = document.querySelector('.footer-copyright');
+    if (copyright) {
+      const updated = copyright.innerHTML.replace(
+        /(&copy;|©)\s*(?:<span\b[^>]*>)?\d{4}(?:<\/span>)?/i,
+        `$1 <span id="footer-year">${year}</span>`
+      );
+      if (updated !== copyright.innerHTML) {
+        copyright.innerHTML = updated;
+        el = document.getElementById('footer-year');
+      }
+    }
+  }
+
+  if (el) el.textContent = year;
+}
+
 // Boot
 const translator = new Translator();
-document.addEventListener('DOMContentLoaded', () => translator.init());
+document.addEventListener('DOMContentLoaded', () => {
+  setFooterYear();
+  translator.init().finally(() => setFooterYear());
+});
